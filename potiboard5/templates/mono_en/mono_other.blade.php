@@ -20,7 +20,6 @@
 			margin: 6px 0;
 			display: inline-block;
 		}
-
 		.pchup_button {
 			margin: 0 0 10px 0;
 		}
@@ -34,7 +33,7 @@
 		<h1><a href="{{$self2}}">{{$title}}</a></h1>
 		<div>
 			<a href="{{$home}}" target="_top">[Home]</a>
-			@if($use_admin_link)<a href="{{$self}}?mode=admin">[Admin mode]</a>@endif
+			@if($use_admin_link)<a href="{{$self}}?mode=admin" class="js_admin_in_link">[Admin mode]</a>@endif
 
 		</div>
 		<hr>
@@ -101,8 +100,7 @@
 				@endif
 				{{-- 未投稿画像の画像が無い時はフォームを表示しない --}}
 				@if(!$notmp)
-				<form class="" action="{{$self}}" method="post" enctype="multipart/form-data" @if(!$rewrite)id="comment_form"
-					@endif>
+				<form class="" action="{{$self}}" method="post" enctype="multipart/form-data" @if(!$rewrite)id="comment_form"@endif>
 					<input type="hidden" name="token" value="{{$token}}">
 
 					<table>
@@ -120,9 +118,8 @@
 						<tr>
 							<td>URL</td>
 							<td>
-								<input class="form" type="text" name="url" size="28" autocomplete="url" @if($url) value="{{$url}}"
-									@endif>
-							</td>
+								<input class="form" type="text" name="url" size="28" autocomplete="url" @if($url)
+								 value="{{$url}}" @endif></td>
 						</tr>
 						@endif
 						<tr>
@@ -173,8 +170,8 @@
 						<tr>
 							<td>File</td>
 							<td><input class="form" type="file" name="upfile" size="35" accept="image/*">
-								<div id="remove_attachment_btn" style="display:none">[<a href="#">Remove</a>]</div>
-								<img id="attach_preview" style="max-width:100px;max-height:100px; display:block;">
+								<button id="remove_attachment_btn" class="button" style="display:none">Remove</button>
+								<img id="attach_preview" style="max-width:200px;max-height:200px; display:block;" alt="preview" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==">
 							</td>
 						</tr>
 						@endif
@@ -225,8 +222,21 @@
 				@endif
 			</div>
 		</section>
-		<!-- (========== POST MODE(投稿モード) end ==========) -->
 		@endif
+		<!-- (========== POST MODE(投稿モード) end ==========) -->
+			@if($before_admin_in)
+		<!-- (========== ADMIN MODE -LOGIN-(管理者ページを表示) start ==========) -->
+		<section>
+			<div class="thread">
+				<h2 class="oekaki">Admin mode</h2>
+				<form action="{{$self}}" method="post" class="adminin">
+					<input type="hidden" name="mode" value="admin_in">
+					<input class="button" type="submit" value="Admin Login">
+				</form>
+			</div>
+		</section>
+		@endif
+		<!-- (========== ADMIN MODE -LOGIN-(管理ページを表示) end ==========) -->
 		@if($admin_in)
 		<!-- (========== ADMIN MODE -LOGIN-(管理モード(認証)) start ==========) -->
 		<section>
@@ -236,9 +246,10 @@
 					<label><input type="radio" name="admin" value="update" checked>Update</label>
 					<label><input type="radio" name="admin" value="del">Manage posts</label>
 					<label><input type="radio" name="admin" value="post">Admin Post</label>
-					<input type="hidden" name="mode" value="admin">
-					<input class="form" type="password" name="pass">
-					<input class="button" type="submit" value="ADMIN IN">
+					<input type="hidden" name="mode" value="admin_auth">
+					<input type="hidden" name="token" value="{{$token}}">
+					<input class="form" type="password" name="pass" autocomplete="new-password">
+					<input class="button" type="submit" value="Login">
 				</form>
 			</div>
 		</section>
@@ -251,19 +262,21 @@
 				<h2 class="oekaki">Admin mode</h2>
 				<form action="{{$self}}" method="post">
 					<input type="hidden" name="admin" value="update">
-					<input type="hidden" name="mode" value="admin">
+					<input type="hidden" name="mode" value="admin_auth">
+					<input type="hidden" name="token" value="{{$token}}">
 					<input type="hidden" name="pass" value="{{$pass}}">
-					<input type="submit" value="UPDATE" class="button delbtton">
+					<input type="submit" value="Update" class="button delbtton">
 					Update the html file
 				</form>
 				<hr>
 				<form id="delete" action="{{$self}}" method="post" class="delmode">
-					<input type="hidden" name="mode" value="admin">
+					<input type="hidden" name="mode" value="admin_auth">
+					<input type="hidden" name="token" value="{{$token}}">
 					<input type="hidden" name="admin" value="del">
 					<input type="hidden" name="pass" value="{{$pass}}">
 					<p>Check the checkbox of the article you want to delete and press the delete button.</p>
-					<input class="button delbtton" type="submit" value="DELETE">
-					<input class="button delbtton" type="reset" value="RESET">
+					<input class="button delbtton" type="submit" value="Delete">
+					<input class="button delbtton" type="reset" value="Reset">
 					<label>[<input type="checkbox" name="onlyimgdel" value="on">ImageOnly]</label>
 				</form>
 				<table class="delfo">
@@ -283,10 +296,9 @@
 						<td><input form="delete" type="checkbox" name="del[]" value="{{$del['no']}}"></td>
 						<td>
 							<form action="{{$self}}" method="post" id="form{{$del['no']}}">
-								<input type="hidden" name="del[]" value="{{$del['no']}}"><input type="hidden" name="pwd"
+								<input type="hidden" name="del[]" value="{{$del['no']}}"><input type="hidden" name="pass"
 									value="{{$pass}}"><input type="hidden" name="mode" value="edit">
-								<a href="javascript:form{{$del['no']}}.submit()">{{$del['no']}}</a>
-							</form>
+								<a href="#" onclick="this.closest('form').submit();return false;">{{$del['no']}}</a></form>
 						</td>
 						<td>{{$del['now']}}</td>
 						<td>{{$del['sub']}}</td>
@@ -306,7 +318,8 @@
 				@foreach($del_pages as $del_page)
 				<div class="del_page">[
 					<form action="{{$self}}" method="post" id="form_page{{$del_page['no']}}">
-						<input type="hidden" name="mode" value="admin">
+						<input type="hidden" name="mode" value="admin_auth">
+						<input type="hidden" name="token" value="{{$token}}">
 						<input type="hidden" name="admin" value="del">
 						<input type="hidden" name="pass" value="{{$pass}}">
 						<input type="hidden" name="del_pageno" value="{{$del_page['no']}}">
@@ -315,7 +328,7 @@
 						</strong>
 					</form>
 					@else
-					<a href="javascript:form_page{{$del_page['no']}}.submit()">{{$del_page['pageno']}}</a></form>
+					<a href="#" onclick="this.closest('form').submit();return false;">{{$del_page['pageno']}}</a></form>
 					@endif
 					]
 				</div>
@@ -337,7 +350,7 @@
 			<div class="thread">
 				<h2 class="oekaki">ERROR</h2>
 				<p class="err">{!!$mes!!}</p>
-				<p><a href="#" onclick="javascript:window.history.back(-1);return false;">[Back]</a></p>
+				<p><a href="#" onclick="history.back();return false;">[Back]</a></p>
 			</div>
 		</section>
 		{{--

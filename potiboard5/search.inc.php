@@ -1,9 +1,9 @@
 <?php
-$search_inc_ver = 20260502;
+$search_inc_ver = 20261129;
 //POTI-board plugin search(C)2020-2026 さとぴあ(@satopian)
 //MIT License
-//v6.173.0 lot.20260502
-//POTI-board EVO v6.0 対応版
+//v7.26.5 lot.20261114
+//POTI-board EVO v7.26.5 対応版
 //https://paintbbs.sakura.ne.jp/
 
 //サポート
@@ -54,6 +54,30 @@ class processsearch {
 	defined("MAX_SEARCH") or define("MAX_SEARCH","120");
 	//設定を変更すればより多く検索できるようになりますが、サーバの負荷が高くなります。
 
+	$gets= filter_input_array(INPUT_GET) ?? [];
+	// 許可リストをキーにした配列を作成
+	$allowed_keys = array_fill_keys(['mode', 'radio', 'imgsearch', 'query','page'], true);
+	// 不正なキーを抽出
+	$invalid_keys = array_diff_key($gets, $allowed_keys);
+
+	$page=filter_input_data('GET','page',FILTER_VALIDATE_INT);
+	$radio=filter_input_data('GET','radio',FILTER_VALIDATE_INT);
+	$imgsearch=filter_input_data('GET','imgsearch');
+	$imagSearchOptions =["on","off"];
+	$isAllowedOption = in_array($imgsearch,$imagSearchOptions);
+	//フィルタが失敗した時はfalse
+	if(
+		!empty($invalid_keys)||
+		$page===false||
+		$radio===false||
+		!in_array($radio ,[0,1,2,3]) || 
+		$imgsearch && $isAllowedOption===false
+	)
+	{
+		header("HTTP/1.1 403 Forbidden");
+		exit();
+	}
+
 	$imgsearch=(bool)filter_input_data('GET','imgsearch',FILTER_VALIDATE_BOOLEAN);
 	$page=(int)filter_input_data('GET','page',FILTER_VALIDATE_INT);
 	$page= $page ?: 1;
@@ -81,7 +105,7 @@ class processsearch {
 	$i=0;$j=0;
 	$arr=[];
 	$oya = [];
-	$tp = fopen(TREEFILE, "r");
+	$tp = openFile(TREEFILE, "r");
 	while ($line = fgets($tp)) {
 		$tree_nos = explode(',', trim($line));
 		foreach ($tree_nos as $tree_no) {
@@ -90,7 +114,7 @@ class processsearch {
 	}
 	fclose($tp);
 
-	$fp = fopen(LOGFILE, "r");
+	$fp = openFile(LOGFILE, "r");
 	
 	$s_com='';
 	$s_sub='';
@@ -100,8 +124,8 @@ class processsearch {
 		if(!trim($line)){
 			continue;
 		}
-		list($no,,$name,$email,$sub,$com,$url,,,$ext,$w,$h,$time,,,,,,,$logver) = explode(",", rtrim($line).",,,,,,");
-		if(!isset($oya[$no])||(!$name && !$email && !$url && !$com && !$ext)){
+		[$no,,$name,$email,$sub,$com,$url,,,$ext,$w,$h,$time,,,,,,,$logver] = explode(",", rtrim($line).",,,,,,");
+		if(!isset($oya[$no])||($name === '' && $email === '' && $url === '' && $com === '' && $ext === '')){
 			continue;
 		}
 
@@ -114,7 +138,7 @@ class processsearch {
 
 		if($continue_to_search){
 			if($radio===1||$radio===2||$radio===0){
-				list($name,) = separateNameAndTrip($name);
+				[$name,] = separateNameAndTrip($name);
 				$s_name = self::create_formatted_text_for_search($name);
 			}
 			else{
@@ -141,7 +165,7 @@ class processsearch {
 		++$j;
 		if($j>=10000){break;}//1掲示板あたりの最大行数
 	}
-		fclose($fp);
+	fclose($fp);
 	//検索結果の出力
 	$j=0;
 	$dat['comments']=[];
@@ -153,7 +177,7 @@ class processsearch {
 		$articles = array_values($articles);
 
 		foreach($articles as $i => $val){
-			list($no,$name,$sub,$com,$ext,$w,$h,$time,$link,$logver)=$val;
+			[$no,$name,$sub,$com,$ext,$w,$h,$time,$link,$logver]=$val;
 			$img='';
 			if($ext){
 				if(is_file(THUMB_DIR.$time.'s.jpg')){//サムネイルはあるか？
@@ -286,6 +310,7 @@ class processsearch {
 	unset($arr);
 
 	$dat['self2']=PHP_SELF2;
+
 	//HTML出力
 	htmloutput('search',$dat);
 

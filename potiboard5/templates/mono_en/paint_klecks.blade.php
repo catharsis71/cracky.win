@@ -5,7 +5,8 @@
 <head>
 	<meta charset="UTF-8">
 	<title>{{$title}}</title>
-	<!-- this is important -->
+	<script src="{{$skindir}}js/visibility-change-title-rewrite.js?{{$ver}}"></script>
+<!-- this is important -->
 	<meta name="viewport" content="width=device-width,initial-scale=1.0,minimum-scale=1.0,maximum-scale=1.0">
 
 	<style>
@@ -257,7 +258,7 @@ if (psdURL) {
 			mixModeStr: 'source-over',
 			image: backgroundCanvas
 			}, {
-				name: '{{$TranslatedLayerName}} 1',
+				name: '{{$TranslatedLayerName}} 0',
 				opacity: 1,
 				mixModeStr: 'source-over',
 				image: emptyCanvas
