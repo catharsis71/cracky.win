@@ -55,7 +55,7 @@
 		<h1><a href="{{$self2}}">{{$title}}</a></h1>
 		<div>
 			<a href="{{$home}}" target="_top">[Home]</a>
-			@if($use_admin_link)<a href="{{$self}}?mode=admin">[Admin mode]</a>@endif
+			@if($use_admin_link)<a href="{{$self}}?mode=admin" class="js_admin_in_link">[Admin mode]</a>@endif
 
 		</div>
 		<hr>
@@ -165,8 +165,8 @@
 							<td>File</td>
 							<td>
 								<input class="form" type="file" name="upfile" accept="image/*">
-								<div id="remove_attachment_btn" style="display:none">[<a href="#">Remove</a>]</div>
-								<img id="attach_preview" style="max-width:100px;max-height:100px; display:block;">
+								<button id="remove_attachment_btn" class="button" style="display:none">Remove</button>
+								<img id="attach_preview" style="max-width:200px;max-height:200px; display:block;" alt="preview" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==">
 							</td>
 						</tr>
 						@endif
@@ -257,7 +257,7 @@
 							href="{{$self}}?mode=continue&amp;no={{$res['continue']}}&amp;resno={{$ress[0]['no']}}">*Continue</a>@endif
 						@if($res['spch'])<span class="for_pc">@endif @if($res['pch']) <a
 								href="{{$self}}?mode=openpch&amp;pch={{$res['pch']}}&amp;resno={{$ress[0]['no']}}&no={{$res['no']}}"
-								target="_blank">*Replay</a>@endif
+								target="_blank" rel="opener">*Replay</a>@endif
 							@if($res['spch'])</span>@endif
 					</div>
 					<figure @if($res['w']>=750) style="float:none;margin-right:0"@endif>

@@ -193,6 +193,15 @@ define("REJECT_IF_NO_REVERSE_DNS", "0");
 // Note: Many users may have IP addresses that cannot be reverse-resolved.
 // Setting this to true may prevent some legitimate users from posting.
 
+// Reject administrator logins from IP addresses that cannot be reverse-resolved to a hostname
+// (1: Enabled, 0: Disabled)
+
+define("REJECT_IF_NO_REVERSE_DNS_ADMIN_LOGIN", "0");
+
+// Note: Setting this to true may prevent legitimate administrators from logging in.
+// Login should generally work over major ISP connections, but on connections where
+// the IP may change—such as public Wi-Fi—legitimate administrators may be unable to log in.
+
 // Store in SESSION when a banned host accesses the site  
 // (1: Enabled, 0: Disabled)
 define("USE_BADHOST_SESSION_CACHE", "0");
@@ -556,7 +565,7 @@ $servers =
 	["X","https://x.com"],
 	["Bluesky","https://bsky.app"],
 	["Threads","https://www.threads.net"],
-	["pawoo.net","https://pawoo.net"],
+	["Pawoo","https://pawoo.net"],
 	["fedibird.com","https://fedibird.com"],
 	["misskey.io","https://misskey.io"],
 	["xissmie.xfolio.jp","https://xissmie.xfolio.jp"],
@@ -645,12 +654,14 @@ define("URL_PARAMETER", "0");
 // You should only change these lines if you get permission errors in your server when
 // using the board.
 
-//Image and HTML file permissions.
-define("PERMISSION_FOR_DEST", 0606);//初期値 0606
-//Log file permissions (Those are used internally by the script)
-define("PERMISSION_FOR_LOG", 0600);//初期値 0600
-//Directory permissions to save image and other files
-define("PERMISSION_FOR_DIR", 0707);//初期値 0707
+// Image and HTML file permissions.
+define("PERMISSION_FOR_DEST", 0606); // default: 0606
+// Log file permissions (used internally by the script)
+define("PERMISSION_FOR_LOG", 0600); // default: 0600
+// Directory permissions for saving images and other files
+define("PERMISSION_FOR_DIR", 0707); // default: 0707
+// Permissions for this configuration file (config.php)
+define("PERMISSION_FOR_CONFIG", 0600); // default: 0600
 
 // Skinny.php cache and directory permissions
 // Set in Skinny.php.
