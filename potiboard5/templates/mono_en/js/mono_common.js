@@ -37,18 +37,18 @@ const GetCookie = (key) => {
 /**
  * @description CookieからcolorIdxを取得して、対応するCSSを有効化する
  */
-const colorIdx = GetCookie("colorIdx");
-switch (Number(colorIdx)) {
-  case 1:
-    document.getElementById("css1")?.removeAttribute("disabled");
-    break;
-  case 2:
-    document.getElementById("css2")?.removeAttribute("disabled");
-    break;
-  case 3:
-    document.getElementById("css3")?.removeAttribute("disabled");
-    break;
+const colorIdx = GetCookie("colorIdx") || 0;
+const enableCSS = document.getElementById(`css${colorIdx}`);
+if (enableCSS instanceof HTMLLinkElement) {
+  enableCSS.disabled = false;
 }
+document.querySelectorAll('link[id^="css"]').forEach((link) => {
+  if (link !== enableCSS) {
+    if (link instanceof HTMLLinkElement) {
+      link.disabled = true;
+    }
+  }
+});
 
 /**
  * @description 選択されたスタイルをCookieに保存する
@@ -57,11 +57,22 @@ switch (Number(colorIdx)) {
  */
 const SetCss = (selectEl) => {
   if (selectEl instanceof HTMLSelectElement) {
-    const idx = selectEl.selectedIndex;
-    SetCookie("colorIdx", idx.toString());
-    window.location.reload();
+    const colorIdx = selectEl.selectedIndex || 0;
+    SetCookie("colorIdx", colorIdx.toString());
+    const enableCSS = document.getElementById(`css${colorIdx}`);
+    if (enableCSS instanceof HTMLLinkElement) {
+      enableCSS.disabled = false;
+    }
+    document.querySelectorAll('link[id^="css"]').forEach((link) => {
+      if (link !== enableCSS) {
+        if (link instanceof HTMLLinkElement) {
+          link.disabled = true;
+        }
+      }
+    });
   }
 };
+
 /**
  * @description Cookieに値を保存する
  * @param {string} key
@@ -71,6 +82,7 @@ const SetCss = (selectEl) => {
 const SetCookie = (key, val) => {
   document.cookie = key + "=" + encodeURIComponent(val) + ";max-age=31536000;";
 };
+
 /**
  * @description ページが読み込まれたときに、CookieからcolorIdxを取得して、セレクトメニューの選択状態を更新する
  * @returns {void}
@@ -80,47 +92,128 @@ if (select_mystyle instanceof HTMLSelectElement) {
   select_mystyle.selectedIndex = Number(colorIdx);
 }
 
-//shareするSNSのserver一覧を開く
-var snsWindow = null; // グローバル変数としてウィンドウオブジェクトを保存する
 /**
- * @description SNSのserver一覧を開く
- * @param {Event} event
- * @param {number} width
- * @param {number} height
- * @return {void}
+ * セレクトメニューでCSSをセットする
  */
-//@ts-ignore
-const open_sns_server_window = (event, width = 600, height = 600) => {
-  event.preventDefault(); // デフォルトのリンクの挙動を中断
-
-  // 幅と高さが数値であることを確認
-  // 幅と高さが正の値であることを確認
-  if (isNaN(width) || width <= 350 || isNaN(height) || height <= 400) {
-    width = 350; // デフォルト値
-    height = 400; // デフォルト値
-  }
-  const target = event.currentTarget;
-
-  var url = target instanceof HTMLAnchorElement ? target.href : "";
-  if (!url) {
-    return console.error("failed to get URL from the clicked element.");
-  }
-  var windowFeatures = "width=" + width + ",height=" + height; // ウィンドウのサイズを指定
-
-  if (snsWindow && !snsWindow.closed) {
-    snsWindow.focus(); // 既に開かれているウィンドウがあればフォーカスする
-  } else {
-    snsWindow = window.open(url, "_blank", windowFeatures); // 新しいウィンドウを開く
-  }
-  /**
-   * @description ウィンドウがフォーカスを失った時の処理
-   */
-  snsWindow.addEventListener("blur", () => {
-    if (snsWindow.location.href === url) {
-      snsWindow.close(); // URLが変更されていない場合はウィンドウを閉じる
+if (select_mystyle instanceof HTMLSelectElement) {
+  select_mystyle.addEventListener("change", (e) => {
+    const target = e.target;
+    if (target instanceof HTMLSelectElement) {
+      SetCss(target);
     }
   });
-};
+}
+
+/**
+ * data-action属性を持つ要素のクリックイベントを処理する
+ */
+document.addEventListener("click", (e) => {
+  const target = e.target;
+  const el = target instanceof Element ? target.closest("[data-action]") : null;
+  if (!el || !(el instanceof HTMLElement)) {
+    return;
+  }
+  const action = el.dataset.action;
+  switch (action) {
+    case "historyback":
+      //ヒストリーバック
+      e.preventDefault();
+      history.back();
+      break;
+    case "close":
+      //ウィンドウを閉じる
+      e.preventDefault();
+      window.close();
+      break;
+    case "download":
+      //ダウンロード
+      e.preventDefault();
+      const downloadUrl = el.dataset.downloadurl;
+      if (downloadUrl) {
+        location.href = downloadUrl;
+      }
+    default:
+      break;
+  }
+});
+
+/**
+ * shareするSNSのserver一覧を開く
+ */
+// @ts-ignore
+class petitNoteSNSShare {
+  constructor() {
+    /**
+     * @type {any} this.snsWindow
+     */
+    this.snsWindow = null; // グローバル変数としてウィンドウオブジェクトを保存する
+    this.url = "";
+    this.listener();
+  }
+
+  /**
+   * shareするSNSのserver一覧を開く
+   * @param {HTMLElement} target Event.currentTarget
+   * @param {number} width
+   * @param {number} height
+   */
+  open_sns_server_window(target, width = 600, height = 600) {
+    // 幅と高さが数値であることを確認
+    // 幅と高さが正の値であることを確認
+    if (isNaN(width) || width < 300 || isNaN(height) || height < 300) {
+      width = 600; // デフォルト値
+      height = 600; // デフォルト値
+    }
+    this.url =
+      (target instanceof HTMLElement && target.dataset.shareurl) ||
+      (target instanceof HTMLAnchorElement ? target.href : "");
+
+    const windowFeatures = "width=" + width + ",height=" + height; // ウィンドウのサイズを指定
+    if (this.snsWindow && !this.snsWindow.closed) {
+      this.snsWindow.focus(); // 既に開かれているウィンドウがあればフォーカスする
+    } else {
+      if (!this.url) {
+        console.error("Invalid target for SNS server window.");
+        return;
+      }
+      this.snsWindow = window.open(this.url, "_blank", windowFeatures); // 新しいウィンドウを開く
+
+      if (!this.snsWindow) {
+        console.error("Failed to open SNS server window.");
+        return;
+      }
+      /**
+       * ウィンドウがフォーカスを失った時の処理
+       */
+      this.snsWindow.addEventListener("blur", () => {
+        try {
+          const resolvedUrl = new URL(this.url, location.href).href;
+          if (this.snsWindow.location.href === resolvedUrl) {
+            this.snsWindow.close(); // URLが変更されていない場合はウィンドウを閉じる
+          }
+        } catch {}
+      });
+    }
+  }
+  listener() {
+    document.addEventListener("click", (e) => {
+      const target =
+        e.target instanceof Element
+          ? e.target.closest("[data-shareurl]")
+          : null;
+      if (!(target instanceof HTMLElement)) {
+        return;
+      }
+      e.preventDefault();
+      const { width, height } = target.dataset;
+      this.open_sns_server_window(target, Number(width), Number(height));
+    });
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  new petitNoteSNSShare();
+});
 
 /**
  * @description ページが表示されたときに、すべてのsubmitボタンを有効化する
@@ -152,8 +245,6 @@ addEventListener("DOMContentLoaded", () => {
   if (document_resid) {
     document_resid.scrollIntoView();
   }
-
-  document.documentElement.style.visibility = "visible";
 
   /**
    * @description JavaScriptによるCookie発行
@@ -311,7 +402,10 @@ addEventListener("DOMContentLoaded", () => {
     // 初期値の設定を反映
     toggleHideAnimation(usePlaybackApps.includes(select_app.value));
   }
+
+  document.documentElement.style.visibility = "visible";
 });
+
 /**
  * スクロールすると出てくるトップに戻るボタン
  * Petit Note (c)さとぴあ satopian 2021-2026 MIT License
