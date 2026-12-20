@@ -163,7 +163,7 @@ define("USE_JAPANESEFILTER", "0");
 // Reject if there is a url in the comment field.
 // Administrator writes are not rejected.
 // (Yes: 1, No: 0)
-define("DENY_COMMENTS_URL", "0");
+define("DENY_COMMENTS_URL", "1");
 
 //URL入力欄を使用する する:1 しない:0
 // Use URL input field (Yes: 1, No: 0)
@@ -174,7 +174,7 @@ define("USE_URL_INPUT_FIELD", "1");
 // Close threads after X days. 
 // Setting "365" days will close threads older than 1 year.
 // Set to 0 to disable.
-define("ELAPSED_DAYS","365");
+define("ELAPSED_DAYS","0");
 
 // 拒絶する画像のハッシュ値
 // Reject files with the following image hashes.
@@ -342,7 +342,7 @@ define("VIEW_OTHER_WORKS", "1");
 
 //管理画面へのリンクを表示する する:1 しない:0
 // Display a link to the [Admin mode]  Yes: 1 No: 0
-define("USE_ADMIN_LINK", "1");
+define("USE_ADMIN_LINK", "0");
 // No: 0 Hide link to the admin mode.
 /* ---------- お絵かき設定(paint mode settings) ---------- */
 
