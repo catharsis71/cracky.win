@@ -16,7 +16,7 @@ $ADMIN_PASS = "adminpass";
 // 最大ログ数
 // 古いログから順番に消えます
 // Maximum number of posts. Disappears in chronological order.
-define("LOG_MAX", "3000");
+define("LOG_MAX", "99999999999999999999999999999999999999999999999999999999");
 
 // テーマ(テンプレート)のディレクトリ。"/"まで
 //テンプレートが入っているディレクトリを指定してください。
@@ -28,18 +28,18 @@ define("SKIN_DIR", "mono_en/");
 // メール通知のほか、シェアボタンなどで使用
 // Installation URL. In the directory where potiboard.php is located, and need last "/".
 // Be used notification by email, and share button, etc.
-define("ROOT_URL", "https://example.com/oekaki/");
+define("ROOT_URL", "https://cracky.win/");
 
 //掲示板のタイトル（<title>とTOP）
 //Board title (appears in <title> and site header)
-define("TITLE", "Paint BBS");
+define("TITLE", "cracky.win oekaki board - please draw some Cracky-chans");
 
 //「ホーム」へのリンク
 // 自分のサイトにお絵かき掲示板がある、という慣習からのものです。
 // 自分のサイトのURL（絶対パスも可）をどうぞ。
 // URL to link your own site. They had own sites ago.
 // Absolute path is OK.
-define("HOME", "../");
+define("HOME", "https://cracky-chan.com/");
 
 // 画像アップロード機能を 使う:1 使わない:0
 // 使わない:0 でも お絵かき機能は使えますし、
@@ -47,14 +47,14 @@ define("HOME", "../");
 // Whether to enable image uploads, "1" to enable.
 // Drawing is still enabled even with this disabled.
 // Administrators can still upload images in admin post mode.
-define("USE_IMG_UPLOAD","1");
+define("USE_IMG_UPLOAD","0");
 
 // 画像のないコメントのみの新規投稿を拒否する する:1 しない:0
 //する:1 でも管理者はコメントのみの投稿ができます。
 // If "1" is set, a new thread without an image cannot be created. To enable it, set it to "0".
 // Even if it is "1", the administrator can create a new thread without an image.
 
-define("DENY_COMMENTS_ONLY", "0");
+define("DENY_COMMENTS_ONLY", "1");
 
 // Use PaintBBS NEO 
 // (1: Enabled, 0: Disabled)
@@ -118,7 +118,7 @@ define("SHARE_BUTTON", "1");
 // 拒絶する文字列
 // Reject string
 // String blacklists and regular expressions are supported.
-$badstring = array("irc.s16.xrea.com","Unsolicitedad");
+$badstring = array("\.onion");
 
 //拒絶するURL
 // URL blacklists
@@ -223,7 +223,7 @@ define("NOTICE_NOADMIN", "0");
 
 // メール通知先
 // Mail address where the mail notifications will be sent.
-define("TO_MAIL", "root@example.com");
+define("TO_MAIL", "root");
 
 // メール通知に本文を付ける 付ける:1 付けない:0
 // Add a body to the mail notifications (Yes: 1, No: 0)
@@ -248,7 +248,7 @@ define("MAX_COM", "1000");
 
 // 1ページに表示する記事
 // Number of articles to display per page
-define("PAGE_DEF", "10");
+define("PAGE_DEF", "20");
 
 // カタログモードの時の1ページに表示する画像
 // Number of images displayed per page in catalog mode 
@@ -406,7 +406,7 @@ define("DEF_ANIME", "1");
 // 動画再生スピード 超高速:-1 高速:0 中速:10 低速:100 超低速:1000
 // Speed of animation playback. Possible values are:
 // super fast:"-1", fast:"0", normal:"10", slow:"100", super slow:"1000"
-define("PCH_SPEED", "0");
+define("PCH_SPEED", "2");
 
 // コンティニューを使用する する:1 しない:0
 // Allow to continue drawings after leaving: (1: Enabled, 0: Disabled)
@@ -489,7 +489,7 @@ define("DIARY", "0");
 // 単位kb
 // Maximum size, in KB, for PNG files.
 // Files that exceed this value will be compressed as JPEG files.
-define("IMAGE_SIZE", "512");	
+define("IMAGE_SIZE", "2048");	
 
 //ログファイルのファイルサイズの制限値(単位MB)
 //大きな値を設定すると動作が不安定になる可能性があります。
@@ -502,7 +502,7 @@ define("MAX_LOG_FILESIZE", "15");
 //     <li>サーバの規約でアダルト禁止</li>"
 // 要対応テーマ
 // Additional notice (needs a corresponding theme)
-$addinfo="";
+$addinfo="<li>Tripcodes work now but not secure trips.</li><li>NOTE: Shi-Painter may be slow to load. If it's a problem use one of the other tools instead</li><li>If a drawing fails to post, try [Recover Images], if no success contact me on Discord anything9699 as soon as possible and I will try to recover it<li><a href='src/'>/src/</a></li>";
 
 // 連続・二重投稿対象セキュリティレベル
 // ※連続・二重投稿チェック対象を決める条件
@@ -582,7 +582,7 @@ define("SNS_WINDOW_HEIGHT","600");
 
 // テンポラリ内のファイル有効期限(日数)
 // How many days until the files in the temporary folder expire.
-define("TEMP_LIMIT", "3");
+define("TEMP_LIMIT", "30");
 
 // 初期レイヤー数［しぃペインターのみ］
 // ※お絵かき中にレイヤー増やせるのであまり意味無い
@@ -651,11 +651,11 @@ define("URL_PARAMETER", "0");
 // using the board.
 
 // Image and HTML file permissions.
-define("PERMISSION_FOR_DEST", 0606); // default: 0606
-// Log file permissions (used internally by the script)
-define("PERMISSION_FOR_LOG", 0600); // default: 0600
-// Directory permissions for saving images and other files
-define("PERMISSION_FOR_DIR", 0707); // default: 0707
+define("PERMISSION_FOR_DEST", 0644);//初期値 0606
+//Log file permissions (Those are used internally by the script)
+define("PERMISSION_FOR_LOG", 0644);//初期値 0600
+//Directory permissions to save image and other files
+define("PERMISSION_FOR_DIR", 0755);//初期値 0707
 // Permissions for this configuration file (config.php)
 define("PERMISSION_FOR_CONFIG", 0600); // default: 0600
 
