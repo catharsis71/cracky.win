@@ -55,7 +55,7 @@
 		<h1><a href="{{$self2}}">{{$title}}</a></h1>
 		<div>
 			<a href="{{$home}}" target="_top">[Home]</a>
-			@if($use_admin_link)<a href="{{$self}}?mode=admin" class="js_admin_in_link">[Admin mode]</a>@endif
+			@if($use_admin_link)<a href="{{$self}}" class="js_admin_in_link">[Admin mode]</a>@endif
 
 		</div>
 		<hr>
@@ -63,11 +63,11 @@
 			<nav class="menu">
 				<a href="{{$self2}}">[Top]</a>
 				@if($for_new_post)
-				<a href="{{$self}}?mode=newpost">[Post]</a>
+				<a href="{{$self}}" data-submit-link data-mode="newpost">[Post]</a>
 				@endif
 				<a href="{{$self}}?mode=catalog">[Catalog]</a>
 				[Normal mode]
-				<a href="{{$self}}?mode=piccom">[Recover Images]</a>
+				<a href="{{$self}}" data-submit-link data-mode="piccom">[Recover Images]</a>
 				<a href="#footer" title="to bottom">[↓]</a>
 			</nav>
 			<hr>
@@ -78,7 +78,7 @@
 				@if($resname !== "")
 									{{-- コピーボタン --}}
 					<button class="copy_button" id="copy_button">Copy the poster name</button>
-					<script>
+					<script nonce="{{$csp_nonce}}">
 						const add_to_com = ()=> {
 						const textField = document.getElementById("p_input_com");
 						const postername = {!! json_encode(htmlspecialchars_decode($resname).$_san,JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT) !!};
@@ -254,11 +254,9 @@
 						@if($res['tool'])<span class="article_info_desc"> Tool :
 							{{$res['tool']}}</span>@endif
 						<br>
-						@if($res['continue']) <a
-							href="{{$self}}?mode=continue&amp;no={{$res['continue']}}&amp;resno={{$ress[0]['no']}}">*Continue</a>@endif
-						@if($res['spch'])<span class="for_pc">@endif @if($res['pch']) <a
-								href="{{$self}}?mode=openpch&amp;pch={{$res['pch']}}&amp;resno={{$ress[0]['no']}}&no={{$res['no']}}"
-								target="_blank" rel="opener">*Replay</a>@endif
+						@if($res['continue']) <a href="{{$self}}" data-submit-link data-mode="continue" data-resno="{{$ress[0]['no']}}" data-no="{{$res['continue']}}">*Continue</a>@endif
+						@if($res['spch'])<span class="for_pc">@endif @if($res['pch']) <a href="{{$self}}" data-submit-link data-mode="openpch" data-pch="{{$res['pch']}}" data-resno="{{$ress[0]['no']}}" data-no="{{$res['no']}}"
+								data-target="_blank">*Replay</a>@endif
 							@if($res['spch'])</span>@endif
 					</div>
 					<figure @if($res['w']>=750) style="float:none;margin-right:0"@endif>
@@ -366,8 +364,8 @@
 	</footer>
 	<div id="page_top"><a class="icon-angles-up-solid"></a></div>
 	<script src="loadcookie.js?{{$ver}}"></script>
-	<script>
-		document.addEventListener('DOMContentLoaded',l,false);
+	<script nonce="{{$csp_nonce}}">
+		document.addEventListener('DOMContentLoaded',()=>l(),false);
 	</script>
 	<script src="lib/{{$jquery}}"></script>
 	<script src="lib/lightbox/js/lightbox.min.js"></script>

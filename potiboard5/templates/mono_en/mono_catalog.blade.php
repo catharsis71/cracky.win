@@ -22,7 +22,7 @@
 		<h1><a href="{{$self2}}">{{$title}}</a></h1>
 		<div>
 			<a href="{{$home}}" target="_top">[Home]</a>
-			@if($use_admin_link)<a href="{{$self}}?mode=admin" class="js_admin_in_link">[Admin mode]</a>@endif
+			@if($use_admin_link)<a href="{{$self}}" class="js_admin_in_link">[Admin mode]</a>@endif
 
 		</div>
 		<hr>
@@ -30,11 +30,11 @@
 			<nav class="menu">
 				<a href="{{$self2}}">[Top]</a>
 				@if($for_new_post)
-				<a href="{{$self}}?mode=newpost">[Post]</a>
+				<a href="{{$self}}" data-submit-link data-mode="newpost">[Post]</a>
 				@endif
 				[Catalog]
 				<a href="{{$self}}">[Normal mode]</a>
-				<a href="{{$self}}?mode=piccom">[Recover Images]</a>
+				<a href="{{$self}}" data-submit-link data-mode="piccom">[Recover Images]</a>
 				<a href="#footer" title="to bottom">[↓]</a>
 			</nav>
 			<hr>
@@ -81,8 +81,8 @@
 	</footer>
 	<div id="page_top"><a class="icon-angles-up-solid"></a></div>
 	<script src="loadcookie.js?{{$ver}}"></script>
-	<script>
-	document.addEventListener('DOMContentLoaded',l,false);
+	<script nonce="{{$csp_nonce}}">
+	document.addEventListener('DOMContentLoaded',()=>l(),false);
 	</script>
 	<script src="lib/{{$jquery}}"></script>
 	<script src="{{$skindir}}js/mono_common.js?{{$ver}}"></script>
