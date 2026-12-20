@@ -1,6 +1,6 @@
 <?php
 /*
-  * POTI-board EVO v6.77.1 lot.20250530
+  * POTI-board EVO v8.01.3 lot.20261220
   * by POTI-board redevelopment team >> https://paintbbs.sakura.ne.jp/poti/
   *
   * configuration file of POTI-board EVO
@@ -691,3 +691,41 @@ define("CHECK_PASSWORD_INPUT_ERROR_COUNT", "0");
 // When set to 1, posts from clients with JavaScript disabled will be rejected.
 // Posts will also be rejected if common.js is not a compatible version.
 define("REJECT_WITHOUT_JAVASCRIPT", "1"); 
+
+// Use a CSP nonce to restrict the execution of inline JavaScript.
+// (1: Enabled, 0: Disabled)
+define("USE_CSP_NONCE", "0");
+
+// Note: Enabling this setting improves security, but it may cause JavaScript in your templates to stop working.
+// If you use JavaScript from external sites, such as a CDN or Google Analytics,
+// you must also add those domains to the allow list below.
+
+// Allow list
+// When USE_CSP_NONCE is set to 1, scripts from external sites that are not on this list
+// will be blocked for security.
+// To use external scripts such as Google Analytics or a CDN,
+// add them in the form of "https://domain-name".
+// Separate multiple entries with commas.
+
+$csp_allow_hosts = [
+	'https://www.googletagmanager.com',
+	// 'https://www.google-analytics.com',
+	// 'https://cdn.jsdelivr.net/',
+];
+
+// If you have customized your template,
+// please read "How to write templates when CSP nonce is enabled":
+// https://github.com/satopian/poti-kaini-EN/blob/main/README_CSP_nonce_en.md
+
+/* v7 template compatibility setting */
+
+// This setting exists solely for compatibility purposes.
+
+// In v8.x, to protect against bot attacks, the calls for "New post," "Continue painting," and "Replay" were changed from GET parameters to POST requests.
+// However, if the board accepts only POST requests, it can no longer receive the GET parameter values used by v7.x.
+// For this reason, this setting was added so that templates written for the v7.x specification can still be used.
+
+// Use v7.x-style templates?:(Yes: 1, No: 0)
+define("USE_V7_COMPATIBLE_TEMPLATE", "0");
+
+// The default is No: 0.
