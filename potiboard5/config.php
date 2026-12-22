@@ -657,7 +657,7 @@ define("PERMISSION_FOR_LOG", 0644);//初期値 0600
 //Directory permissions to save image and other files
 define("PERMISSION_FOR_DIR", 0755);//初期値 0707
 // Permissions for this configuration file (config.php)
-define("PERMISSION_FOR_CONFIG", 0600); // default: 0600
+define("PERMISSION_FOR_CONFIG", 0640); // default: 0600
 
 // Skinny.php cache and directory permissions
 // Set in Skinny.php.
