@@ -624,7 +624,7 @@ define("SECURITY_TIMER", "");
 // ペイント画面のパスワードの暗号鍵
 // あまり頻繁に変えないように
 // Encryption key for paint mode. (don"t change it too often)
-define("CRYPT_PASS","fbgtK4pj9t8Auek");
+define("CRYPT_PASS","fakevalue");
 
 // ↑ 暗号化と解読のためのパスワード。
 // phpの内部で処理するので覚えておく必要はありません。
