@@ -4,8 +4,8 @@
 // POTI-board EVO
 // バージョン :
 
-const POTI_VER = 'v8.01.6';
-const POTI_LOT = 'lot.20261221';
+const POTI_VER = 'v8.02.6';
+const POTI_LOT = 'lot.20261223';
 
 /*
   (C) 2018-2026 POTI改 POTI-board redevelopment team
@@ -67,7 +67,7 @@ if(USE_CHEERPJ_OLD_VERSION){//2.3
 	define('CHEERPJ_URL','https://cjrtnc.leaningtech.com/2.3/loader.js');
 	define('CHEERPJ_HASH','sha384-1s6C2I0gGJltmNWfLfzHgXW5Dj4JB4kQTpnS37fU6CaQR/FrYG219xbhcAFRcHKE');
 	define('CHEERPJ_PRELOAD','');
-}else{//cj5.0
+}else{//cj5.1
 	//ブラウザの言語が日本語の時は日本語のUIを表示する
 	$allowed = ['en', 'ja', 'zh', 'ko', 'fr', 'it', 'es', 'ca'];
 	$tag = strtok($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? '', ',;'); //"ja-JP"
@@ -120,7 +120,7 @@ if(!isset($csp_nonce_inc_ver) || $csp_nonce_inc_ver < 20261219){
 //SNS共有Class
 check_file(__DIR__.'/sns_share.inc.php');
 require_once(__DIR__.'/sns_share.inc.php');
-if(!isset($sns_share_inc_ver) || $sns_share_inc_ver < 20261219){
+if(!isset($sns_share_inc_ver) || $sns_share_inc_ver < 20261222){
 	die($en ? "Please update sns_share.inc.php" : "sns_share.inc.phpを更新してください。");
 }
 //検索Class
@@ -581,7 +581,7 @@ function basicpart(): array {
 	//初期化 PHP8.1 OTHERFILE
 	$keys=['resform','post_mode','paint','rewrite','admin','admin_in','before_admin_in','admin_del','pass','regist','mes','err_mode','resno','pictmp','notmp','ptime','name','email','url','sub','com','ipcheck','tmp','thread_no','logfilename','mode_catalog','catalog_pageno','csp_nonce'];
 	foreach($keys as $key){
-		$dat[$key]='';	
+		$dat[$key]='';
 	}
 
 	return $dat;
@@ -2250,6 +2250,10 @@ function get_upload_max_filesize(): float {
 /** お絵かきコメント */ 
 function paintcom(): void {
 	global $usercode;
+
+	//不正なクエリパラメータの時は 403 Forbiddenを返す
+	$allowed_keys = array_fill_keys(['mode','stime'], true);
+	validateQueryParameters($allowed_keys);
 	
 	$userip = get_uip();
 	$host = $userip ? gethostbyaddr($userip) : '';
@@ -3758,7 +3762,7 @@ function create_res (?string $line, array $options = []): array {
 	$res['share_name'] = encode_for_share($res['name']);
 	$res['share_sub'] = encode_for_share($res['sub']);
 	$res['encoded_t'] = encode_for_share('['.$res['no'].']'.$res['sub'].($res['name'] !=="" ? ' by '.$res['name'] : '').' - '.TITLE);
-	$res['encoded_u'] = rawurlencode(ROOT_URL.PHP_SELF.'?res='.$res['no']);
+	$res['encoded_u'] = rawurlencode('?res='.$res['no']);
 	 
 
 	$com = preg_replace("#<br( *)/?>#i","\n",$com); //<br />を改行に戻す
@@ -4342,13 +4346,15 @@ function validateQueryParameters($allowed_keys=[]){
 	$page=filter_input_data('GET','page',FILTER_VALIDATE_INT);
 	$resno=filter_input_data('GET','resno',FILTER_VALIDATE_INT);
 	$no=filter_input_data('GET','no',FILTER_VALIDATE_INT);
+	$stime=filter_input_data('GET', 'stime',FILTER_VALIDATE_INT);
 	//フィルタが失敗した時はfalse
 	if(
 		!empty($invalid_keys)||
 		$res===false||
 		$page===false||
 		$resno===false||
-		$no===false
+		$no===false||
+		$stime===false
 	)
 	{
 			header("HTTP/1.1 403 Forbidden");
