@@ -392,6 +392,7 @@ if(f instanceof HTMLSelectElement&&b instanceof HTMLSelectElement)for(c=0;e>c;c+
 	neo_confirm_layer_info_notsaved:true,
 	neo_confirm_unload:true,
 	neo_show_right_button:true,
+	neo_show_flipHAllLayers_button:true,
 	neo_animation_skip:true,
 	neo_disable_grid_touch_move:true,
 	neo_enable_zoom_out:true,
@@ -726,7 +727,7 @@ document.addEventListener("neo:fullscreenchange", (e) => {
 					Right-click to reverse the order of function switching.
 					Use right-click to set palette colors, mask colors, and the current state of the pen tool.<br>
 					You can also right-click to switch the show / hide of the layer.<br>
-					Left-click to get the color and state of the palette saved in the pen save tool.
+					Left-click to retrieve a palette color or a state saved in the pen save tool.
 				</p>
 				<h3>Canvas part</h3>
 				<p>
